@@ -1,0 +1,29 @@
+Rows matched to re-parsed units: train 1301 of 1301, test 310 of 310 (ambiguous duplicates: 0)
+Train labels whose FAR text names an eeprom code (circular for a code feature): 133 of 1301; test: 41 of 310
+Code features: code_-7008, code_-7014, code_-7015, code_-7018, code_-7022, code_-7026, code_other_error, code_is_error
+Code counts in train (error codes): -7022:379, -7015:111, -7026:53, -7008:28, -7014:25, -7018:10, -4020:9, -7007:3
+Hyperparameters reused from the saved model; 5 random seeds per arm
+
+arm                           evaluated on                            n        macro F1        accuracy
+A control (all train)         all test                              310     0.461 ±0.015     0.699 ±0.007
+A control (all train)         code-free test units                  269     0.459 ±0.015     0.706 ±0.008
+A control (all train)         eeprom_integrity-only test units      104     0.194 ±0.000     0.510 ±0.000
+
+B + code (all train)          all test                              310     0.458 ±0.014     0.709 ±0.007
+B + code (all train)          code-free test units                  269     0.448 ±0.014     0.702 ±0.008
+B + code (all train)          eeprom_integrity-only test units      104     0.323 ±0.000     0.548 ±0.000
+
+C control (code-free train)   all test                              310     0.468 ±0.018     0.706 ±0.005
+C control (code-free train)   code-free test units                  269     0.467 ±0.018     0.714 ±0.006
+C control (code-free train)   eeprom_integrity-only test units      104     0.194 ±0.000     0.510 ±0.000
+
+D + code (code-free train)    all test                              310     0.452 ±0.017     0.695 ±0.008
+D + code (code-free train)    code-free test units                  269     0.451 ±0.017     0.701 ±0.009
+D + code (code-free train)    eeprom_integrity-only test units      104     0.194 ±0.000     0.510 ±0.000
+
+PAIRED DIFFERENCE, B minus A (same seeds), the code feature's effect:
+  all test                             macro F1 -0.002 (sd 0.016)   accuracy +0.010 (sd 0.009)
+  code-free test units                 macro F1 -0.011 (sd 0.016)   accuracy -0.004 (sd 0.010)
+  eeprom_integrity-only test units     macro F1 +0.129 (sd 0.000)   accuracy +0.038 (sd 0.000)
+
+How to read this: the fair test is 'code-free test units'. A gain only counts if it shows there, is larger than the seed-to-seed spread (sd), and survives the code-free train arms (C vs D). A gain on 'all test' that disappears on code-free units is the labeling rule read back, not new evidence.
