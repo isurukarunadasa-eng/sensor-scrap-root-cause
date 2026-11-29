@@ -1,0 +1,35 @@
+Labeled units: 1611 from 232 POs
+
+A. eeprom_integrity flagged, per defect family
+                              units  flagged share
+family                                            
+Dimensional / Alignment         730       44    6%
+ASIC / EEPROM                   343      343  100%
+Flex / PCB / Solder / Wiring    229      178   78%
+Coil                            208      208  100%
+Gluing / Potting Process         66        2    3%
+Insulation / Isolation           26        0    0%
+LED                               9        0    0%
+  A family at ~100% is selected by that flag in parser.py, so the flag cannot be independent evidence for it.
+
+B. Labeled units by eeprom code (error codes only), top codes and their family split
+  code  -7022  n= 466  ASIC / EEPROM 65%, Flex / PCB / Solder / Wiring 26%, Coil 10%
+  code  -7015  n= 150  Coil 76%, Flex / PCB / Solder / Wiring 12%, ASIC / EEPROM 11%
+  code  -7026  n=  67  Dimensional / Alignment 61%, ASIC / EEPROM 18%, Flex / PCB / Solder / Wiring 12%
+  code  -7014  n=  32  Coil 59%, ASIC / EEPROM 16%, Flex / PCB / Solder / Wiring 16%
+  code  -7008  n=  31  Coil 42%, Flex / PCB / Solder / Wiring 39%, ASIC / EEPROM 16%
+  code  -7018  n=  11  Coil 64%, Flex / PCB / Solder / Wiring 36%
+  code  -4020  n=   9  Flex / PCB / Solder / Wiring 100%
+  code  -7004  n=   3  Coil 100%
+  code  -7007  n=   3  Flex / PCB / Solder / Wiring 67%, Coil 33%
+  code  -7019  n=   3  ASIC / EEPROM 67%, Flex / PCB / Solder / Wiring 33%
+  A code that maps almost purely to one family is the engineers' own code -> cause table. Real tester output, but the FAR labels were partly written from it.
+
+C. Labeled units flagged ONLY by eeprom_integrity (the blank-serial type)
+  n=576; family split: ASIC / EEPROM 319, Flex / PCB / Solder / Wiring 150, Coil 65, Dimensional / Alignment 41, Gluing / Potting Process 1
+  labeled units with a blank serial number: 811
+
+D. All tester-flagged units in the same FT files (labeled or not)
+  flagged units: 3066; with eeprom_integrity flag: 1601 (52%); eeprom_integrity as the ONLY flag: 1249 (41%)
+  labeled units: 1611 (53% of flagged units in these files)
+

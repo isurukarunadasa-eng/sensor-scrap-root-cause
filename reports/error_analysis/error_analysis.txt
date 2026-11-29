@@ -1,0 +1,69 @@
+Test set: 310 units, 56 POs. Classes: ASIC / EEPROM, Coil, Dimensional / Alignment, Flex / PCB / Solder / Wiring, Gluing / Potting Process, Insulation / Isolation, Other / Minor Defects
+
+HEADLINE (same units for both methods)
+  Baseline (rules)           macro F1 0.349   accuracy 69.0%
+  Improved (Random Forest)   macro F1 0.496   accuracy 71.3%
+
+CONFUSION MATRIX: Baseline (rows = true, columns = predicted)
+predicted                     ASIC / EEPROM  Coil  Dimensional / Alignment  Flex / PCB / Solder / Wiring  Gluing / Potting Process  Insulation / Isolation  Other / Minor Defects
+true                                                                                                                                                                             
+ASIC / EEPROM                            53    11                        0                             0                         0                       0                      0
+Coil                                     10    33                        0                             0                         0                       0                      0
+Dimensional / Alignment                   0     7                      125                             0                         8                       0                      0
+Flex / PCB / Solder / Wiring             25    13                        4                             0                         1                       0                      0
+Gluing / Potting Process                  0     0                        2                             0                         3                       0                      0
+Insulation / Isolation                    0     0                        5                             0                         6                       0                      0
+Other / Minor Defects                     0     0                        0                             0                         4                       0                      0
+  Largest confusions:
+      25 x  true Flex / PCB / Solder / Wiring  ->  predicted ASIC / EEPROM
+      13 x  true Flex / PCB / Solder / Wiring  ->  predicted Coil
+      11 x  true ASIC / EEPROM  ->  predicted Coil
+      10 x  true Coil  ->  predicted ASIC / EEPROM
+       8 x  true Dimensional / Alignment  ->  predicted Gluing / Potting Process
+
+CONFUSION MATRIX: Random Forest (rows = true, columns = predicted)
+predicted                     ASIC / EEPROM  Coil  Dimensional / Alignment  Flex / PCB / Solder / Wiring  Gluing / Potting Process  Insulation / Isolation  Other / Minor Defects
+true                                                                                                                                                                             
+ASIC / EEPROM                            52    11                        0                             1                         0                       0                      0
+Coil                                     10    33                        0                             0                         0                       0                      0
+Dimensional / Alignment                   0     7                      125                             2                         6                       0                      0
+Flex / PCB / Solder / Wiring             25    13                        5                             0                         0                       0                      0
+Gluing / Potting Process                  0     0                        2                             0                         3                       0                      0
+Insulation / Isolation                    0     0                        3                             0                         0                       8                      0
+Other / Minor Defects                     0     0                        4                             0                         0                       0                      0
+  Largest confusions:
+      25 x  true Flex / PCB / Solder / Wiring  ->  predicted ASIC / EEPROM
+      13 x  true Flex / PCB / Solder / Wiring  ->  predicted Coil
+      11 x  true ASIC / EEPROM  ->  predicted Coil
+      10 x  true Coil  ->  predicted ASIC / EEPROM
+       7 x  true Dimensional / Alignment  ->  predicted Coil
+
+REVIEW FLAG (confidence < 0.50 or the two methods disagree), Random Forest accuracy
+  flagged for review   n=  36   accuracy 63.9%
+  not flagged          n= 274   accuracy 72.3%
+  A useful flag has clearly lower accuracy on the flagged units. Share of all errors caught by the flag: 13/89
+
+CONFIDENCE BANDS (Random Forest)
+  [0.0, 0.4)     n=   2   accuracy 100.0%
+  [0.4, 0.5)     n=  18   accuracy 72.2%
+  [0.5, 0.6)     n= 114   accuracy 57.9%
+  [0.6, 0.7)     n=  13   accuracy 100.0%
+  [0.7, 0.8)     n=  70   accuracy 57.1%
+  [0.8, 1.0)     n=  93   accuracy 93.5%
+
+BY TESTER-FLAG TYPE (flags as recorded by the tester on each unit)
+  eeprom_integrity only                n= 104   RF accuracy 51.0%   baseline accuracy 51.0%
+  eeprom_integrity + other             n=  48   RF accuracy 66.7%   baseline accuracy 68.8%
+  no eeprom flag (measurement flags)   n= 158   RF accuracy 86.1%   baseline accuracy 81.0%
+  True family of the eeprom_integrity-only test units: ASIC / EEPROM 61, Flex / PCB / Solder / Wiring 28, Coil 11, Dimensional / Alignment 4
+  Review rule check: if every eeprom_integrity-only unit is sent to review, 137 of 310 units (44%) are flagged, catching 62 of 89 Random Forest errors.
+
+DISAGREEMENTS: the two methods differ on 20 of 310 units
+  Random Forest right: 11   Baseline right: 4   both wrong: 5
+
+BOOTSTRAP BY PO (2000 resamples of whole POs, seed 42)
+  Random Forest macro F1: 0.378 to 0.644
+  Baseline macro F1     : 0.282 to 0.515
+  Difference (RF minus baseline): mean +0.131, 95% interval [-0.001, +0.212]
+  Share of resamples where the Random Forest is ahead: 97.0%
+  If the interval includes 0, the gap is not reliably different from chance on this test set.

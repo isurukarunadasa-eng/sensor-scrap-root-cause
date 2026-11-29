@@ -122,6 +122,8 @@ with tab_predict:
             st.write(f"Tester flags: {r['flagged_params']}")
             if r["needs_review"]:
                 st.warning("Review: " + r["review_reason"])
+            if str(r.get("group_hint", "")):
+                st.info("Group answer: " + r["group_hint"])
             st.download_button("Download predictions.csv", df.to_csv(index=False).encode("utf-8"),
                                "predictions.csv", "text/csv")
 

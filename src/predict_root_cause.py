@@ -132,6 +132,37 @@ def selfcheck(args):
           f"({A.shape[0]} rows x {A.shape[1]} columns).")
 
 
+def is_eeprom_only(flagged_params):
+    """True when the tester's ONLY flag on the unit is eeprom_integrity."""
+    ps = [p for p in (flagged_params or "").split(";") if p]
+    return bool(ps) and all(p.startswith("eeprom_integrity") for p in ps)
+
+
+def eeprom_only_profile(train_path):
+    """Family mix of the labeled TRAINING units that were flagged only by
+    eeprom_integrity. The tester gives no measurement evidence for these units, so the
+    honest answer is the group they fall into, with these proportions. Computed from
+    the training file only (never the test set), so it can be evaluated on the test set
+    without peeking. Returns (n, {family: share}, text) or (0, {}, "")."""
+    with open(train_path, encoding="latin-1") as f:
+        rows = [r for r in csv.DictReader(f) if is_eeprom_only(r.get("flagged_params"))]
+    n = len(rows)
+    if not n:
+        return 0, {}, ""
+    counts = {}
+    for r in rows:
+        counts[r["model_target"]] = counts.get(r["model_target"], 0) + 1
+    share = {k: v / n for k, v in sorted(counts.items(), key=lambda kv: -kv[1])}
+    iface = share.get("ASIC / EEPROM", 0) + share.get("Flex / PCB / Solder / Wiring", 0)
+    short = {"ASIC / EEPROM": "ASIC", "Flex / PCB / Solder / Wiring": "Flex",
+             "Dimensional / Alignment": "Dimensional"}
+    mix = ", ".join(f"{short.get(k, k)} {v:.0%}" for k, v in list(share.items())[:4])
+    text = (f"ASIC / Flex interface ({iface:.0%} of {n} labeled training units flagged only "
+            f"by eeprom_integrity; split: {mix}). The tester gives no measurement here, "
+            "so verify on the bench.")
+    return n, share, text
+
+
 def predict_files(files, train, model_path, use_shap=True, log=print):
     """Predict the root cause of every failed unit in the given FT report files.
     Returns (DataFrame of predictions, list of (file, units, failed, not_flagged))."""
@@ -159,6 +190,7 @@ def predict_files(files, train, model_path, use_shap=True, log=print):
     finally:
         os.remove(tmp)
 
+    _, _, hint_text = eeprom_only_profile(train)
     model = joblib.load(model_path)
     Xdf = pd.DataFrame(X_new, columns=names)
     if hasattr(model, "feature_names_in_"):
@@ -179,8 +211,7 @@ def predict_files(files, train, model_path, use_shap=True, log=print):
         # evidence, and the model never saw that column (it is excluded from the
         # features). Both methods then fall back on the calibration-sequence pattern,
         # so their agreement is not independent confirmation. Always send to review.
-        only_flags = [p for p in r["flagged_params"].split(";") if p]
-        eeprom_only = bool(only_flags) and all(p.startswith("eeprom_integrity") for p in only_flags)
+        eeprom_only = is_eeprom_only(r["flagged_params"])
         reasons = []
         if conf < LOW_CONFIDENCE:
             reasons.append(f"low confidence ({conf:.2f})")
@@ -200,6 +231,7 @@ def predict_files(files, train, model_path, use_shap=True, log=print):
             "baseline_prediction": b_family, "baseline_tier": b_tier, "baseline_reason": b_why,
             "methods_agree": agree, "needs_review": review,
             "review_reason": "; ".join(reasons),
+            "group_hint": hint_text if eeprom_only else "",
         })
     return pd.DataFrame(out_rows), summary
 
