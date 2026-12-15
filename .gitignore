@@ -46,4 +46,5 @@ Thumbs.db
 models/*.h5
 
 # --- Environment / secrets ---
-.env
+.envdata/processed_v1/ 
+reports_v1/ 
